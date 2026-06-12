@@ -1,15 +1,91 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Presupuesto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' }</script>
 </head>
-<body>
-    <h1>Gestor de Presupuesto Personal</h1>
-  <p>Abre la consola del navegador (F12 → Console) para interactuar.</p>
+<body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
+  <main class="max-w-4xl mx-auto px-4 py-8">
+
+    <header class="mb-6 flex items-start justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-800 dark:text-white">💰 Gestor de Presupuesto</h1>
+        <p class="text-gray-500 dark:text-gray-400">Tu dinero, bajo control.</p>
+      </div>
+      <button id="toggle-dark"
+        class="mt-1 px-3 py-1 text-sm rounded-lg border border-gray-300 dark:border-gray-600
+               text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+        🌙 Oscuro
+      </button>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Tarjeta resumen -->
+      <div class="p-6 bg-white dark:bg-gray-800 rounded-xl shadow hover:scale-105 transition">
+        <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Saldo total</h2>
+        <p id="saldo" class="mt-1 text-4xl font-bold text-gray-800 dark:text-white">$0.00</p>
+        <div class="flex gap-4 mt-4">
+          <div class="flex-1 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+            <p class="text-xs text-green-700 dark:text-green-400">Ingresos</p>
+            <p id="total-ingresos" class="text-lg font-semibold text-green-700 dark:text-green-400">$0.00</p>
+          </div>
+          <div class="flex-1 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+            <p class="text-xs text-red-700 dark:text-red-400">Gastos</p>
+            <p id="total-gastos" class="text-lg font-semibold text-red-700 dark:text-red-400">$0.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta formulario -->
+      <div class="p-6 bg-white dark:bg-gray-800 rounded-xl shadow hover:scale-105 transition">
+        <h2 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white">Agregar movimiento</h2>
+        <form id="form-mov" class="space-y-3">
+          <input id="nombre" type="text" placeholder="Nombre"
+            class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg
+                   focus:outline-none focus:ring-2 focus:ring-blue-500
+                   dark:bg-gray-700 dark:text-white dark:placeholder-gray-400">
+          <select id="tipo"
+            class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg
+                   focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+            <option value="ingreso">Ingreso</option>
+            <option value="gasto">Gasto</option>
+          </select>
+          <input id="monto" type="number" placeholder="Monto"
+            class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg
+                   focus:outline-none focus:ring-2 focus:ring-blue-500
+                   dark:bg-gray-700 dark:text-white dark:placeholder-gray-400">
+          <select id="categoria"
+            class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg
+                   focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+            <option value="general">General</option>
+            <option value="comida">Comida</option>
+            <option value="transporte">Transporte</option>
+            <option value="salud">Salud</option>
+            <option value="entretenimiento">Entretenimiento</option>
+            <option value="hogar">Hogar</option>
+          </select>
+          <button type="submit"
+            class="w-full p-3 bg-blue-600 text-white font-semibold rounded-lg
+                   hover:bg-blue-700 transition">
+            Agregar
+          </button>
+        </form>
+      </div>
+
+    </section>
+
+    <section class="mt-6 p-6 bg-white dark:bg-gray-800 rounded-xl shadow">
+      <h2 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white">Movimientos</h2>
+      <ul id="lista" class="space-y-2"></ul>
+    </section>
+
+  </main>
+
   <script src="oop-objects.js"></script>
-  <script src="functional-utils.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
