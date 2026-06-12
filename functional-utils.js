@@ -1,70 +1,71 @@
-// --- Parte 1: filter / map / find ---
+// --- Parte 1: filter / find ---
 
-const obtenerIngresos = valores => valores.filter(valor => valor > 0);
+const obtenerIngresos = movimientos =>
+  movimientos.filter(movimiento => movimiento.tipo === 'ingreso');
 
-const obtenerGastos = valores => valores.filter(valor => valor < 0);
+const obtenerGastos = movimientos =>
+  movimientos.filter(movimiento => movimiento.tipo === 'gasto');
 
-const montosAbsolutos = valores => valores.map(valor => Math.abs(valor));
-
-const buscarPrimerGastoMayor = (valores, monto) =>
-  valores.find(valor => valor < -monto);
+const buscarPrimerGastoMayor = (movimientos, monto) =>
+  obtenerGastos(movimientos).find(movimiento => movimiento.valor > monto);
 
 // Reto Parte 1
-const contarGastos = valores => valores.filter(valor => valor < 0).length;
+const contarGastos = movimientos => obtenerGastos(movimientos).length;
 
 // --- Parte 2: reduce / forEach ---
 
-const calcularSaldo = valores =>
-  valores.reduce((acumulador, valor) => acumulador + valor, 0);
+const totalIngresos = movimientos =>
+  obtenerIngresos(movimientos).reduce((acumulador, movimiento) => acumulador + movimiento.valor, 0);
 
-const totalIngresos = valores =>
-  obtenerIngresos(valores).reduce((acumulador, valor) => acumulador + valor, 0);
+const totalGastos = movimientos =>
+  obtenerGastos(movimientos).reduce((acumulador, movimiento) => acumulador + movimiento.valor, 0);
 
-const totalGastos = valores =>
-  obtenerGastos(valores).reduce((acumulador, valor) => acumulador + valor, 0);
+// valor SIEMPRE positivo → saldo = ingresos - gastos
+const calcularSaldo = movimientos =>
+  totalIngresos(movimientos) - totalGastos(movimientos);
 
 // Reto Parte 2
-const promedioMovimiento = valores =>
-  valores.reduce((acumulador, valor) => acumulador + Math.abs(valor), 0) / valores.length;
+const promedioMovimiento = movimientos =>
+  movimientos.reduce((acumulador, movimiento) => acumulador + movimiento.valor, 0) / movimientos.length;
 
 // Retorna: [cantidad, totalIngresos, totalGastos, saldo]
-const generarValoresReporte = valores => [
-  valores.length,
-  totalIngresos(valores),
-  totalGastos(valores),
-  calcularSaldo(valores)
+const generarValoresReporte = movimientos => [
+  movimientos.length,
+  totalIngresos(movimientos),
+  totalGastos(movimientos),
+  calcularSaldo(movimientos)
 ];
 
-const imprimirReporte = (nombres, valores) => {
+const imprimirReporte = movimientos => {
   console.log('--- Resumen Final ---');
 
-  valores.forEach((valor, indice) => {
-    const tipo = valor > 0 ? 'ingreso' : 'gasto';
-    console.log(`  ${indice + 1}. ${nombres[indice]} (${tipo}): $${Math.abs(valor).toFixed(2)}`);
+  movimientos.forEach((movimiento, indice) => {
+    console.log(`  ${indice + 1}. ${movimiento.nombre} (${movimiento.tipo}): $${movimiento.valor.toFixed(2)}`);
   });
 
-  const reporte = generarValoresReporte(valores);
+  const reporte = generarValoresReporte(movimientos);
   console.log('Total movimientos:', reporte[0]);
   console.log('Total ingresos: $' + reporte[1].toFixed(2));
-  console.log('Total gastos: $' + Math.abs(reporte[2]).toFixed(2));
+  console.log('Total gastos: $' + reporte[2].toFixed(2));
   console.log('Saldo: $' + reporte[3].toFixed(2));
 };
 
 // --- Parte 3: composición + DRY ---
 
-const promedioIngresos = valores => {
-  const ingresos = obtenerIngresos(valores);
+const promedioIngresos = movimientos => {
+  const ingresos = obtenerIngresos(movimientos);
   if (ingresos.length === 0) return 0;
-  return totalIngresos(valores) / ingresos.length;
+  return totalIngresos(movimientos) / ingresos.length;
 };
 
 // Reto Parte 3
-const validarPresupuesto = (valores, limite) =>
-  Math.abs(totalGastos(valores)) <= limite;
+const validarPresupuesto = (movimientos, limite) =>
+  totalGastos(movimientos) <= limite;
 
 // --- Logro 1: Estadística ---
 
-const mediana = valores => {
+const mediana = movimientos => {
+  const valores = movimientos.map(m => m.valor);
   const ordenados = [...valores].sort((a, b) => a - b);
   const mitad = Math.floor(ordenados.length / 2);
   return ordenados.length % 2 !== 0
@@ -72,7 +73,8 @@ const mediana = valores => {
     : (ordenados[mitad - 1] + ordenados[mitad]) / 2;
 };
 
-const desviacionEstandar = valores => {
+const desviacionEstandar = movimientos => {
+  const valores = movimientos.map(m => m.valor);
   const media = valores.reduce((acc, v) => acc + v, 0) / valores.length;
   const varianza = valores.reduce((acc, v) => acc + Math.pow(v - media, 2), 0) / valores.length;
   return Math.sqrt(varianza);
@@ -80,8 +82,8 @@ const desviacionEstandar = valores => {
 
 // --- Logro 2: Categorización ---
 
-const categorizarPorMonto = valores => ({
-  bajo:  valores.filter(v => Math.abs(v) < 100),
-  medio: valores.filter(v => Math.abs(v) >= 100 && Math.abs(v) < 500),
-  alto:  valores.filter(v => Math.abs(v) >= 500),
+const categorizarPorMonto = movimientos => ({
+  bajo:  movimientos.filter(m => m.valor < 100),
+  medio: movimientos.filter(m => m.valor >= 100 && m.valor < 500),
+  alto:  movimientos.filter(m => m.valor >= 500),
 });
